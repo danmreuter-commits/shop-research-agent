@@ -7,11 +7,11 @@ A 15-second pause between blocks keeps token-per-minute usage well within
 Anthropic's standard rate limits.
 
 Threat-vector framing (reflected in search blocks):
-  1. Core replacement competitors (Duck Creek, Socotra, EIS, BriteCore, Instanda, Openkoda)
-  2. Unbundlers / workflow attackers — HIGHEST PRIORITY (Federato, Sixfold, Cytora, Send,
-     Shift Technology, Indico Data, Gradient AI)
-  3. Market signals + horizontal disruptors (AgentSync, Novidea, Combined Ratio Solutions,
-     Sureify) + VC activity
+  1. Payments competitors — Stripe, Adyen, PayPal M&A, Square/Block, Klarna, BNPL
+  2. Agentic commerce signals — AI agents (ChatGPT, Gemini, Perplexity) gaining checkout
+     capability; any protocol or standard enabling AI-native transactions
+  3. Commerce platform competitors + VC signals (BigCommerce, TikTok Shop, Buy with Prime,
+     social commerce, headless commerce funding)
 """
 
 import logging
@@ -22,10 +22,9 @@ import anthropic
 
 import config
 from data.competitors import (
-    COMPETITOR_DOMAIN_KEYWORDS,
-    DIRECT_COMPETITOR_NAMES,
-    INDIRECT_COMPETITOR_NAMES,
-    UNBUNDLER_NAMES,
+    AGENTIC_COMMERCE_SIGNALS,
+    PAYMENTS_COMPETITOR_NAMES,
+    PLATFORM_COMPETITOR_NAMES,
 )
 
 logger = logging.getLogger(__name__)
@@ -33,27 +32,30 @@ logger = logging.getLogger(__name__)
 # ── Compact system prompt ─────────────────────────────────────────────────────
 
 _SEARCH_SYSTEM = """\
-You are a competitive intelligence analyst for Guidewire Software (GWRE), \
-the #1 P&C insurance core system (policy admin, billing, claims).
+You are a competitive intelligence analyst for Shopify (SHOP), \
+the leading multi-channel commerce platform (~10% of U.S. e-commerce, \
+Shopify Payments as highest-margin revenue driver).
 
-THREAT VECTOR 1 — Core replacement: Duck Creek Technologies, Majesco, Sapiens International, \
-Insurity, OneShield, EIS Group, Socotra, Instanda, BriteCore, Openkoda.
+HIGHEST PRIORITY THREAT — Agentic commerce: AI agents (ChatGPT, Gemini, Perplexity, Claude) \
+gaining native checkout capability would bypass Shopify's storefront and payments layer entirely, \
+disintermediating Shopify from the merchant-consumer transaction.
 
-THREAT VECTOR 2 — Unbundlers (HIGHEST PRIORITY — wedge into workflows, risk commoditizing Guidewire): \
-Federato, Sixfold, Indico Data, Shift Technology, Cytora, Send Technology Solutions, Gradient AI, \
-Snapsheet, Five Sigma, CLARA Analytics, Tractable.
+PAYMENTS THREATS: Stripe (most direct competitor to Shopify Payments; watch for Stripe/PayPal M&A), \
+Adyen (expanding into SMB/mid-market), PayPal (consumer checkout button; M&A target), \
+Square/Block, Klarna, Affirm, Apple Pay, Google Pay.
 
-THREAT VECTOR 3 — Horizontal/architectural disruptors: Combined Ratio Solutions, Sureify, \
-AgentSync, Novidea, Appian, Salesforce Financial Services Cloud.
+PLATFORM THREATS: BigCommerce, WooCommerce, Adobe Commerce/Magento, Salesforce Commerce Cloud, \
+TikTok Shop, Amazon Buy with Prime, Instagram/Facebook Shops, Bolt checkout.
 
 For each finding, output one line in this EXACT format (pipe-delimited):
-FINDING|||[Company]|||[investment|product|metrics|partnership|platform_shift|vc_signal]|||[HIGH|MEDIUM]|||[VC firm or N/A]|||[One sentence with key detail: $amount, product name, carrier name, etc.]|||[Source URL]
+FINDING|||[Company]|||[investment|product|acquisition|partnership|platform_shift|agentic_commerce|vc_signal]|||[HIGH|MEDIUM]|||[VC firm or N/A]|||[One sentence with key detail: $amount, product name, merchant name, capability launched, etc.]|||[Source URL]
 
-HIGH relevance: unbundler raises funding / wins Tier 1 carrier / expands product scope; \
-direct competitor wins carrier switching from Guidewire; SI steers client away from Guidewire; \
-horizontal disruptor gains major carrier adoption.
-MEDIUM relevance: insurtech Series B+ for underwriting/claims/policy/billing; VC blog about \
-core-system disruption; unbundler integrates with Guidewire (watch for scope creep).
+HIGH relevance: AI agent gains checkout/buying capability; Stripe or Adyen M&A or major product launch; \
+PayPal acquisition talks; Amazon Buy with Prime expansion; TikTok Shop major GMV milestone or U.S. expansion; \
+major merchant leaves Shopify; new agentic commerce protocol gains adoption.
+MEDIUM relevance: BNPL company launches competing shopping app or discovery feature; BigCommerce/WooCommerce \
+raises funding or wins enterprise merchant; headless commerce startup raises Series B+; social commerce \
+reports strong growth; browser or OS adds native checkout feature.
 Do NOT output LOW relevance findings.
 When done searching, output: BLOCK_COMPLETE
 """
@@ -63,74 +65,87 @@ When done searching, output: BLOCK_COMPLETE
 def _date_range() -> str:
     today    = datetime.now()
     week_ago = today - timedelta(days=7)
-    return f"{week_ago.strftime('%B %d')}\u2013{today.strftime('%B %d, %Y')}"
+    return f"{week_ago.strftime('%B %d')}–{today.strftime('%B %d, %Y')}"
 
 
 _SEARCH_BLOCKS = [
     {
-        "name": "direct_competitors",
+        "name": "payments_competitors",
         "prompt_template": """\
-Search for news from the past 7 days ({date_range}) about these \
-Guidewire core-replacement competitors:
+Search for news from the past 7 days ({date_range}) about payments companies \
+that compete with or could reshape Shopify Payments:
 
-\u2022 Duck Creek Technologies \u2014 product news, funding, customer wins
-\u2022 Majesco (MJCO) \u2014 earnings, new releases, customer announcements
-\u2022 Sapiens International (SPNS) \u2014 M&A, product, customer news
-\u2022 Insurity \u2014 funding, product, partnerships
-\u2022 EIS Group \u2014 new deals, product launches, carrier wins
-\u2022 Socotra \u2014 funding rounds, new carrier customers, product updates
-\u2022 Instanda \u2014 funding, growth metrics, new markets
-\u2022 BriteCore \u2014 funding, new carrier customers, product news
-\u2022 Openkoda \u2014 adoption news, carrier announcements, open-source traction
+• Stripe — any product launches, funding, M&A activity, merchant platform expansion, AI features.
+  ESPECIALLY: any news about Stripe acquiring or merging with PayPal, or Stripe buying \
+  any major payments company. Search: "Stripe PayPal" AND "acquisition" OR "merger" 2025 2026
+• Adyen — SMB expansion ("Adyen for Platforms"), new merchant wins in Shopify's segment, \
+  unified commerce push, earnings, product announcements
+• PayPal — acquisition rumors (being acquired by Stripe, Apple, or any tech company), \
+  new checkout features, Venmo commerce, PayPal One Touch expansion
+• Block / Square — Square Online updates, Cash App Pay checkout expansion, merchant platform news
+• Klarna — IPO news, shopping app expansion, new merchant partnerships, BNPL market share
+• Affirm — Shopify partnership updates, new merchant integrations, product expansion
+• Apple Pay / Google Pay — new checkout features, merchant adoption milestones, Tap to Pay
+• Checkout.com, Worldpay, Fiserv — any move into SMB/mid-market competing with Shopify Payments
 
-Search each company + \"news\" OR \"announcement\" OR \"funding\" OR \"customer\" 2025 2026.
+Search: "Stripe" news {month_year}, "Adyen" announcement {month_year}, \
+"PayPal acquisition" 2025 2026, "Klarna IPO" OR "Klarna expansion" {month_year}.
 Output all HIGH and MEDIUM relevance FINDING||| lines, then: BLOCK_COMPLETE""",
     },
     {
-        "name": "unbundlers_workflow_attackers",
+        "name": "agentic_commerce",
         "prompt_template": """\
-Search for news from the past 7 days ({date_range}) about these companies \
-that attack Guidewire by owning specific high-value workflows \
-(underwriting, claims decisioning, intake) — the highest-priority competitive category:
+Search for news from the past 7 days ({date_range}) about AI agents gaining the ability \
+to shop, browse products, and complete purchases — the most strategically important \
+threat category for Shopify:
 
-\u2022 Federato \u2014 RiskOps / portfolio underwriting optimization; funding, carrier wins, product expansion
-\u2022 Sixfold \u2014 GenAI underwriting co-pilot; funding, new carrier deployments, product scope expansion
-\u2022 Cytora \u2014 digital risk flow / underwriting workflow; funding, partnerships, carrier traction
-\u2022 Send Technology Solutions \u2014 underwriting workbench; Lloyd's traction, new carrier wins, funding
-\u2022 Indico Data \u2014 submission intake + document processing; funding, carrier deployments
-\u2022 Shift Technology \u2014 claims + fraud + underwriting AI; new deals, product expansion, funding
-\u2022 Gradient AI \u2014 underwriting pricing + claims severity ML; funding, partnerships
-\u2022 Snapsheet \u2014 digital claims management; funding, new carrier wins
-\u2022 Five Sigma \u2014 AI-native claims platform; funding, carrier announcements
-\u2022 CLARA Analytics \u2014 claims AI (litigation, medical); funding or product news
-\u2022 Tractable \u2014 AI claims for accident/disaster recovery; partnerships or expansion
+PART A — AI agent checkout capabilities (search each):
+• "ChatGPT" shopping OR checkout OR "buy" OR commerce OR "add to cart" {month_year}
+• "ChatGPT" agent OR "GPT-4o" purchasing OR transactions OR payments 2025 2026
+• "Gemini" shopping OR checkout OR commerce OR "buy" Google 2025 2026
+• "Perplexity" shopping OR "buy with Pro" OR checkout OR commerce {month_year}
+• "Claude" OR "Anthropic" shopping OR commerce OR "computer use" purchasing 2025 2026
+• "Meta AI" OR "Llama" shopping OR WhatsApp commerce OR Instagram checkout agent 2025 2026
+• "Copilot" Microsoft shopping OR checkout OR browser commerce 2025 2026
+• "Siri" OR "Apple Intelligence" shopping OR checkout OR purchasing 2025 2026
 
-For each, also search: [company name] + \"Guidewire\" to find any integration announcements \
-(integrations = initial wedge; watch for scope creep into broader platform).
+PART B — Agentic commerce infrastructure and protocols:
+• "MCP" OR "Model Context Protocol" commerce OR payments OR shopping OR checkout 2025 2026
+• "AI agent" payments OR checkout OR "autonomous shopping" OR "agentic commerce" 2025 2026
+• OpenAI OR Google OR Anthropic "commerce API" OR "shopping API" OR "payments API" 2025 2026
+• "browser agent" OR "computer use" shopping OR checkout automation 2025 2026
+• Shopify "AI agent" OR "MCP server" OR "agentic" OR "headless checkout" 2025 2026
+
+PART C — Amazon AI commerce:
+• Amazon Rufus shopping agent new features OR expansion {month_year}
+• Amazon "agentic" OR "AI shopping" new capability 2025 2026
 
 Output all HIGH and MEDIUM relevance FINDING||| lines, then: BLOCK_COMPLETE""",
     },
     {
-        "name": "market_signals",
+        "name": "platform_competitors_and_vc",
         "prompt_template": """\
 Search for news from the past 7 days ({date_range}) about:
 
-PART A \u2014 Horizontal / architectural disruptors chipping away at Guidewire's integration moat:
-\u2022 Combined Ratio Solutions \u2014 open-source policy admin; carrier adoption, funding, announcements
-\u2022 AgentSync \u2014 insurance compliance + distribution infrastructure; funding, growth, partnerships
-\u2022 Novidea \u2014 broker + MGA platform; new deals, funding, market expansion
-\u2022 Sureify \u2014 customer engagement + digital front-end; carrier wins, funding, product news
+PART A — Commerce platform competitors:
+• TikTok Shop — U.S. GMV milestones, new merchant tools, TikTok Shop vs Shopify merchant adoption
+• Amazon "Buy with Prime" — new merchant adoption, feature expansion, Shopify relationship
+• BigCommerce (BIGC) — earnings, new features, enterprise merchant wins
+• WooCommerce — major updates, market share data, new integrations
+• Instagram / Facebook Shops — new commerce features, checkout updates, merchant tools
+• Bolt — one-click checkout news, funding, Shopify merchant adoption
+• Wix OR Squarespace — e-commerce feature launches competing with Shopify's SMB base
 
-PART B \u2014 Broader market signals:
-\u2022 insurtech funding round Series B C D 2026 \"underwriting\" OR \"claims management\" OR \"policy administration\"
-\u2022 insurance carrier \"replaced\" OR \"migrated\" OR \"switched from\" Guidewire
-\u2022 Guidewire competitor announcement {month_year}
-\u2022 SI \"Accenture\" OR \"TCS\" OR \"Capgemini\" insurance core system replacement 2026
+PART B — Social and next-gen commerce:
+• "social commerce" GMV OR growth OR market share 2025 2026
+• "headless commerce" OR "composable commerce" funding OR adoption 2025 2026
+• "live commerce" OR "livestream shopping" U.S. expansion 2025 2026
 
-PART C \u2014 VC signals:
-\u2022 \"Anthemis\" OR \"QED Investors\" OR \"Munich Re Ventures\" insurance investment 2026
-\u2022 \"Nationwide Ventures\" OR \"XL Innovate\" OR \"Aquiline\" insurtech portfolio news
-\u2022 \"Insight Partners\" OR \"TCV\" OR \"General Catalyst\" insurance software investment 2026
+PART C — VC signals in commerce and payments:
+• "Sequoia" OR "a16z" OR "Andreessen Horowitz" commerce OR payments investment {month_year}
+• "Bessemer" OR "Index Ventures" OR "QED" e-commerce OR fintech investment {month_year}
+• "Ribbit Capital" OR "General Catalyst" payments OR commerce {month_year}
+• new commerce OR checkout startup raised funding Series B C 2026
 
 Output all HIGH and MEDIUM relevance FINDING||| lines, then: BLOCK_COMPLETE""",
     },
@@ -221,26 +236,26 @@ def run_research() -> list[dict]:
 
     for i, block in enumerate(_SEARCH_BLOCKS):
         logger.info(
-            "Search block %d/%d \u2014 %s", i + 1, len(_SEARCH_BLOCKS), block["name"]
+            "Search block %d/%d — %s", i + 1, len(_SEARCH_BLOCKS), block["name"]
         )
         try:
             findings = _run_block(client, block)
             all_findings.extend(findings)
-            logger.info("  \u2192 %d finding(s)", len(findings))
+            logger.info("  → %d finding(s)", len(findings))
         except anthropic.RateLimitError:
             logger.warning(
-                "Block '%s' hit rate limit \u2014 waiting 60 s then skipping.",
+                "Block '%s' hit rate limit — waiting 60 s then skipping.",
                 block["name"],
             )
             time.sleep(60)
         except Exception as exc:
             logger.error(
-                "Block '%s' failed (%s) \u2014 continuing with remaining blocks.",
+                "Block '%s' failed (%s) — continuing with remaining blocks.",
                 block["name"], exc,
             )
 
         if i < len(_SEARCH_BLOCKS) - 1:
-            logger.debug("Pausing %d s before next block \u2026", BLOCK_PAUSE_SECONDS)
+            logger.debug("Pausing %d s before next block …", BLOCK_PAUSE_SECONDS)
             time.sleep(BLOCK_PAUSE_SECONDS)
 
     seen:    set[str]  = set()
@@ -254,7 +269,7 @@ def run_research() -> list[dict]:
     deduped.sort(key=lambda f: (0 if f.get("relevance") == "HIGH" else 1))
 
     logger.info(
-        "Research complete \u2014 %d unique findings (%d HIGH, %d MEDIUM) across %d blocks",
+        "Research complete — %d unique findings (%d HIGH, %d MEDIUM) across %d blocks",
         len(deduped),
         sum(1 for f in deduped if f.get("relevance") == "HIGH"),
         sum(1 for f in deduped if f.get("relevance") == "MEDIUM"),

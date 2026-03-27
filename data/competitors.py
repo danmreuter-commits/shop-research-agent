@@ -1,146 +1,160 @@
-"""Guidewire competitive landscape knowledge base used to power research prompts.
+"""Shopify (SHOP) competitive landscape and strategic threat knowledge base.
 
-Organized by threat vector — not all competitors are created equal.
-The 'unbundler' category (workflow attackers) is the highest-priority watch list.
+Organized by threat vector. The agentic commerce category is the highest-priority
+watch — if AI agents handle checkout natively, Shopify's core value proposition
+(owning the merchant-consumer transaction layer) faces structural disruption.
 """
 
-GUIDEWIRE_CONTEXT = """
-ABOUT GUIDEWIRE (GWRE):
-Guidewire Software is the system of record for Property & Casualty (P&C) insurance companies globally.
+SHOPIFY_CONTEXT = """
+ABOUT SHOPIFY (SHOP):
+Shopify is the leading multi-channel commerce platform for merchants globally.
 
-CORE PRODUCTS:
-- PolicyCenter: Policy administration system — underwriting, policy lifecycle management, rating
-- BillingCenter: Billing management — premium collection, payment processing, disbursements
-- ClaimCenter: Claims management — FNOL, adjudication, payments, litigation management
-- InsuranceSuite: Combined platform (PolicyCenter + BillingCenter + ClaimCenter)
-- Guidewire Cloud: Cloud-hosted SaaS version of InsuranceSuite
-- InsuranceNow: Lightweight SaaS for smaller/regional carriers
-- Guidewire Marketplace: Ecosystem of 200+ partner apps
-- DataHub / InfoCenter: Analytics, data warehouse, reporting
+CORE PRODUCTS & REVENUE STREAMS:
+- Merchant Solutions: Shopify Payments (largest revenue), Shopify Capital, Shopify Shipping,
+  Shopify Markets (cross-border), Shopify Balance, Shopify Tax
+- Subscription Solutions: Monthly/annual platform plans (Basic → Enterprise/Plus)
+- Shopify Plus: Enterprise tier for high-volume merchants
+- Shop App: Consumer-facing shopping app; Shopify's owned consumer touchpoint
+- Shopify Audiences: Ad targeting product using Shopify's first-party data
+- Point of Sale (POS): In-person retail payments hardware and software
+- Shopify Fulfillment Network: Logistics and fulfillment services
 
-TARGET CUSTOMERS: Tier 1, 2, and 3 P&C insurers globally — auto, homeowners, commercial, specialty lines
-BUSINESS MODEL: Annual cloud SaaS subscriptions + professional services
-MARKET POSITION: #1 core systems vendor for P&C insurance globally; ~500 carrier customers
-
----
-
-## THREAT VECTOR 1: CORE REPLACEMENT (direct platform competitors)
-
-These are full-stack alternatives pitching carriers on replacing Guidewire entirely.
-Hardest to scale but highest long-term threat. Often win greenfield / digital subsidiaries first.
-
-- Duck Creek Technologies: Policy, billing, claims suite; owned by Vista Equity Partners
-- Majesco (MJCO): Cloud-native insurance platform; CloudInsurer product
-- Sapiens International (SPNS): P&C and L&H insurance software globally
-- Insurity: Policy, billing, claims for specialty and personal lines; owned by GI Partners
-- OneShield Enterprise: Mid-market P&C software
-- EIS Group: Modern core insurance platform targeting greenfield and digital carriers
-- Socotra: Cloud-native, API-first policy administration; backed by TCV; developer-friendly
-- Instanda: No-code product configuration layer; often sits alongside or replaces PolicyCenter; backed by MS&AD Ventures
-- BriteCore: Cloud-native core for SMB/mutual insurers; frequently cited as top Guidewire alternative
-- Openkoda: Open-source/own-the-code alternative; modular policy, claims, billing; appeals to carriers wanting flexibility over vendor lock-in
-- Applied Systems: Commercial lines management software
-- FINEOS: Claims and benefits management for L&H/Workers Comp (ASX: FCL)
-- Unqork: No-code enterprise platform used by carriers for policy/claims
+BUSINESS MODEL: Take-rate on GMV (payments attach rate is key metric); subscription revenue;
+  Merchant Solutions growing faster than subscriptions
+MARKET POSITION: ~10% of U.S. e-commerce; largest SMB + mid-market commerce platform globally
+KEY METRIC: GMV (Gross Merchandise Volume) and payments attach rate drive revenue growth
 
 ---
 
-## THREAT VECTOR 2: UNBUNDLERS / WORKFLOW ATTACKERS (highest strategic priority)
+## THREAT VECTOR 1: AGENTIC COMMERCE (HIGHEST PRIORITY — existential strategic risk)
 
-These are the most dangerous near-term category. They do NOT replace Guidewire directly.
-Instead they: (1) wedge into a high-value workflow, (2) own decisioning + UX over time,
-(3) risk turning Guidewire into a commoditized system of record only.
+The core risk: if AI agents (ChatGPT, Gemini, Perplexity, Claude) handle product discovery
+and checkout natively inside the AI interface, Shopify's storefront and checkout become
+bypassed. Shopify becomes a backend fulfillment layer — commoditized.
 
-Sequence to watch: workflow wedge → system of engagement → modular replacement becomes possible.
+The sequence to watch:
+1. AI agent gains ability to browse, select, and purchase on behalf of user
+2. Agent bypasses merchant storefront entirely (no Shopify checkout page rendered)
+3. Shopify's Payments attach rate drops; consumer relationship owned by AI platform
+4. Shopify's "Shop" app and merchant-consumer relationship disintermediated
 
-- Federato: Portfolio-level underwriting optimization ("RiskOps"); AI-driven underwriting + portfolio management layered on top of core systems
-- Sixfold: GenAI underwriting co-pilot; ingests structured + unstructured risk data; part of Guidewire Ventures ecosystem
-- Indico Data: Intake + document processing; automates submission-to-underwriting funnel; part of Guidewire Ventures ecosystem
-- Shift Technology: AI-powered fraud detection, claims automation, and underwriting decisions; deep EU carrier penetration; Series D (~$220M raised)
-- Cytora: "Digital risk flow" platform; competes directly with underwriting workflow layer
-- Send Technology Solutions: Underwriting workbench with strong Lloyd's of London traction; very similar entry point to Federato
-- Gradient AI: ML for underwriting pricing and claims severity prediction
-- Snapsheet: Digital claims management, virtual appraisals; backed by Insight Partners
-- Five Sigma: AI-native claims management platform
-- CLARA Analytics: AI for claims management (litigation, medical)
-- Tractable: AI for accident and disaster recovery claims
-
----
-
-## THREAT VECTOR 3: HORIZONTAL / ARCHITECTURAL DISRUPTORS
-
-These chip away at Guidewire's integration moat piece by piece.
-They attack cost structure, data model, or the implementation layer.
-
-- Combined Ratio Solutions: Open-source policy admin alternative; explicitly targeting "expensive, clunky platforms" like Guidewire
-- Sureify: Customer engagement + digital front-end layer; can displace front-end of core systems
-- AgentSync: Compliance + distribution infrastructure; attacks "system glue" around Guidewire
-- Novidea: Broker + MGA platform; moves power upstream from carrier core
-- Appian: Low-code platform used in insurance workflows (Nasdaq: APPN)
-- Salesforce Financial Services Cloud: CRM expanding into insurance workflows
-- ServiceNow: Workflow platform expanding into insurance operations
+Key companies and signals to monitor:
+- OpenAI / ChatGPT: "Buy" functionality, shopping integrations, plugin/tool commerce APIs,
+  ChatGPT agent making purchases, OpenAI commerce partnerships
+- Google / Gemini: Google Shopping AI integration, Gemini agentic checkout, Google Pay +
+  Gemini combined, Google's AI Overviews with buy buttons
+- Perplexity AI: "Buy with Pro" feature, merchant API, checkout integration, commerce expansion
+- Anthropic / Claude: Computer use for shopping, commerce tool use, agent purchasing
+- Meta AI: Instagram/WhatsApp shopping via AI assistant, social commerce agent features
+- Apple Intelligence: Siri commerce capabilities, in-app purchase via AI assistant
+- Amazon Rufus / Amazon AI: AI shopping agent competing with open web commerce
+- Microsoft Copilot: Shopping agent features, browser checkout automation
+- MCP (Model Context Protocol) commerce tools: Any protocol/standard enabling AI agents
+  to transact — watch for Shopify MCP server, payment MCP integrations
 
 ---
 
-## EMERGING THREAT — new carrier platforms bypassing Guidewire entirely
+## THREAT VECTOR 2: PAYMENTS COMPETITORS (high priority)
 
-- Lemonade (NYSE: LMND): Tech-forward carrier; selling AI/tech platform to other insurers
-- Kin Insurance: Home insurance tech platform; cloud-native stack
-- Clearcover: Auto insurance on proprietary modern stack
-- Betterview: Property intelligence/aerial imagery for underwriting
-- Cape Analytics: AI property analytics for underwriting
-- Verisk (Nasdaq: VRSK): Data analytics for insurance
-- CCC Intelligent Solutions (CCCS): Auto claims ecosystem
+Shopify Payments is Shopify's highest-margin product. Competitive pressure here directly
+impacts take-rate and revenue quality.
+
+DIRECT PAYMENTS THREATS:
+- Stripe: Most direct competitor to Shopify Payments; also powers merchant checkout via
+  Stripe Checkout / Payment Links. KEY WATCH: Stripe M&A activity (especially any PayPal
+  acquisition talks or deal), Stripe's own merchant platform expansion, Stripe's AI features
+- Adyen: Enterprise payments platform; direct competition for Shopify Plus / large merchant
+  accounts; Adyen expanding into SMB via "Adyen for Platforms"; unified commerce push
+- PayPal / Braintree / Venmo: Consumer payment button competing with Shop Pay; PayPal
+  One Touch on merchant checkouts; KEY WATCH: PayPal acquisition by Stripe or any large tech
+  company would reshape the payments landscape significantly
+- Block / Square: POS and SMB payments; Square Online competes with Shopify; Cash App Pay
+  as checkout alternative
+- Klarna: Buy-now-pay-later embedded at checkout; Klarna's own shopping app and discovery
+  features compete with Shop App; Klarna IPO / expansion moves
+- Affirm: BNPL at checkout; Shopify partnership but also competes with Shopify's own BNPL
+- Apple Pay / Google Pay: Accelerated checkout bypassing Shop Pay; growing default status
+- Checkout.com: Enterprise payments expansion
+- Worldpay / FIS / Fiserv: Traditional acquirers modernizing
 
 ---
 
-WHAT MAKES A FINDING RELEVANT TO GUIDEWIRE:
+## THREAT VECTOR 3: COMMERCE PLATFORM COMPETITORS
+
+Full-platform alternatives merchants might choose instead of Shopify:
+
+- BigCommerce (BIGC): Most direct enterprise challenger; headless commerce push
+- WooCommerce / WordPress: Open-source; largest install base; "own your stack" appeal
+- Adobe Commerce (Magento): Enterprise; owned by Adobe; strong B2B commerce
+- Salesforce Commerce Cloud: Enterprise; deep CRM integration; B2C + B2B
+- SAP Commerce Cloud: Large enterprise ERP-integrated commerce
+- Wix / Squarespace: SMB website + commerce; compete for Shopify's small merchant base
+- Amazon Seller Central / Buy with Prime: Amazon's merchant platform; Buy with Prime
+  directly threatens Shopify merchants by pulling fulfillment + checkout to Amazon
+- TikTok Shop: Social commerce; in-feed checkout; competing for merchant GMV especially
+  in fashion/beauty/consumer goods; massive Gen Z reach
+- Instagram/Facebook Shops: Meta's native commerce layer; checkout within social app
+- Faire: B2B wholesale marketplace; competes with Shopify's wholesale/B2B features
+- Bolt: One-click checkout competing with Shop Pay
+
+---
+
+## THREAT VECTOR 4: VC / STRATEGIC SIGNALS
+
+Key investors and signals that indicate where next-gen commerce is heading:
+- a16z, Sequoia, General Catalyst backing new commerce or payments infrastructure
+- Stripe, Adyen, PayPal, or major tech making commerce/payments acquisitions
+- New "headless commerce" or "composable commerce" platforms raising late-stage rounds
+- AI-native commerce tools gaining significant merchant adoption
+
+---
+
+WHAT MAKES A FINDING RELEVANT TO SHOPIFY:
 HIGH relevance:
-- Unbundler (Federato, Sixfold, Cytora, Send, Shift, Indico) raises funding, wins Tier 1 carrier, or expands product scope beyond single workflow
-- Direct competitor (Duck Creek, Socotra, EIS, BriteCore, Instanda) raises funding or wins carrier switching from Guidewire
-- A carrier publicly announces switching FROM Guidewire to a competitor
-- SI (Accenture, TCS, Capgemini) publicly steers client away from Guidewire toward an alternative
-- Horizontal disruptor (AgentSync, Novidea, Combined Ratio) gains significant carrier adoption
+- AI agent (ChatGPT, Gemini, Perplexity) launches or expands native checkout / buying capability
+- Stripe acquires or merges with PayPal or another major payments company
+- Adyen announces major expansion into SMB/mid-market competing directly with Shopify Payments
+- Amazon "Buy with Prime" gains significant new merchant adoption or expands capabilities
+- TikTok Shop reports major GMV milestone or U.S. expansion challenging Shopify merchants
+- New agentic commerce protocol or standard (like MCP for payments) gains industry adoption
+- Major merchant publicly leaves Shopify for a competitor platform
+- PayPal / Stripe / Adyen launches a competing merchant platform or storefront product
 
 MEDIUM relevance:
-- Insurtech raises Series B+ from a top VC for claims/policy/billing/underwriting tech
-- Established carrier tech company announces new AI features competing with Guidewire modules
-- Major VC publishes blog/research positioning insurtech as core system disruption
-- New MGA/carrier startup chooses a modern alternative platform over Guidewire
-- Unbundler integrates with Guidewire (initial wedge — watch for scope creep)
+- BigCommerce, WooCommerce, or Adobe Commerce launches AI-powered features or raises funding
+- BNPL (Klarna, Affirm) launches competing shopping discovery/app feature
+- New headless/composable commerce startup raises Series B+ from top VC
+- Social commerce (TikTok, Instagram) reports strong GMV growth or new merchant tools
+- Browser vendors (Apple Safari, Google Chrome) add native checkout/payment features
+- AI company announces shopping/commerce-related tool, plugin, or API
 
 LOW relevance (exclude):
-- Pure consumer/D2C insurers (car insurance apps, pet insurance, etc.)
-- Life/health/dental insurance technology (not P&C)
-- Pure distribution/brokerage tech (comparative raters, agency management)
-- Small pre-seed / seed rounds under $5M
-- International markets with no Guidewire presence
+- Generic e-commerce market size reports with no competitive signal
+- Small seed-stage commerce SaaS tools under $5M
+- Logistics/shipping companies with no direct Shopify competition
+- Pure B2B SaaS with no consumer commerce angle
 """
 
-# Tier 1 threat: unbundlers / workflow attackers — monitor most closely
-UNBUNDLER_NAMES = [
-    "federato", "sixfold", "indico data", "shift technology", "cytora",
-    "send technology", "gradient ai", "snapsheet", "five sigma", "clara analytics",
-    "tractable",
+# Agentic commerce — highest priority watch list
+AGENTIC_COMMERCE_SIGNALS = [
+    "chatgpt shopping", "chatgpt checkout", "chatgpt buy",
+    "gemini commerce", "gemini checkout", "gemini shopping",
+    "perplexity buy", "perplexity commerce", "perplexity checkout",
+    "ai agent checkout", "agentic commerce", "ai shopping agent",
+    "mcp commerce", "model context protocol payments",
+    "anthropic computer use shopping", "claude shopping",
 ]
 
-# Tier 1 threat: direct core replacement
-DIRECT_COMPETITOR_NAMES = [
-    "duck creek", "majesco", "sapiens", "insurity", "oneshield", "applied systems",
-    "eis group", "socotra", "instanda", "britecore", "openkoda", "fineos", "unqork", "appian",
+# Payments competitors — high priority
+PAYMENTS_COMPETITOR_NAMES = [
+    "stripe", "adyen", "paypal", "braintree", "square", "block",
+    "klarna", "affirm", "checkout.com", "apple pay", "google pay",
+    "worldpay", "fiserv", "fis payments",
 ]
 
-# Tier 2 threat: architectural / horizontal disruptors
-INDIRECT_COMPETITOR_NAMES = [
-    "combined ratio solutions", "sureify", "agentsync", "novidea",
-    "betterview", "cape analytics", "ccc intelligent", "mitchell international", "solera", "audatex",
-]
-
-COMPETITOR_DOMAIN_KEYWORDS = [
-    "policy administration", "policy management", "claims management", "claims automation",
-    "billing management", "insurance platform", "insurance core system", "insurance SaaS",
-    "p&c insurance software", "property casualty software", "insurtech platform",
-    "insurance modernization", "carrier technology", "core insurance", "underwriting platform",
-    "underwriting workbench", "RiskOps", "underwriting optimization", "portfolio underwriting",
-    "FNOL", "first notice of loss", "claims adjudication", "insurance suite",
+# Commerce platform competitors
+PLATFORM_COMPETITOR_NAMES = [
+    "bigcommerce", "woocommerce", "adobe commerce", "magento",
+    "salesforce commerce", "wix", "squarespace", "tiktok shop",
+    "buy with prime", "instagram shop", "bolt checkout",
 ]
